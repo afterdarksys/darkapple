@@ -9,6 +9,37 @@ Development version 0.1.0. No service is installed by building. The macOS minimu
 for the native application is 13. Intel builds are exercised locally; Apple
 Silicon runtime qualification is still required.
 
+## Run locally on a Mac
+
+With the sibling darksignal checkout available, run
+
+```sh
+bash scripts/build-macos.sh
+open build/Darkapple.app
+```
+
+Choose **Start local monitoring**. The window starts both bundled processes
+under your user account. Polling runs every ten seconds. The initial counts
+can take a few seconds to appear. Closing the window stops local polling.
+This mode requires no system installation, API key or remote destination.
+It does not enable Endpoint Security. Check coverage in the window.
+
+**Open data folder** shows the session files under
+`~/Library/Application Support/Darkapple Local`. The generated JSON configs
+are replaced each start. The sensor journal and reports persist. To read the
+latest classified signals, run
+
+```sh
+sqlite3 -readonly "$HOME/Library/Application Support/Darkapple Local/reports/analysis.db" 'SELECT payload FROM signals ORDER BY rowid DESC LIMIT 10'
+```
+
+To exercise the local controller with disposable state after building, run
+
+```sh
+xcrun swiftc -parse-as-library native/App/LocalMonitor.swift scripts/test-local.swift -o build/test-local
+build/test-local
+```
+
 ## Project documentation
 
 - [Future work and release planning](TODO.md)
@@ -237,7 +268,7 @@ For a production installation, build and sign the bundle, install it with root-o
 `/Library/Application Support/Darkapple`. The examples assume that location.
 Create that parent directory before registering; the daemon creates its own
 private state child. Create Darksignal's `ipc` directory with mode 0700.
-Provision `config.json`, `darksignal.json` and a 0600 `api.key` separately.
+Provision `config.json` and `darksignal.json` separately. The example uses local analysis. Only legacy HTTPS delivery requires a 0600 `api.key`.
 Do not overwrite existing fleet credentials during an upgrade.
 
 Open the native application to register Darksignal and Darkapple. Approve the
